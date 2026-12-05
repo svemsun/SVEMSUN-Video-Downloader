@@ -65,11 +65,9 @@ whatever language the app's interface uses.
 - Magnet links are downloaded whole (no clips, no numbering, no size limit), first into `Data\Temp`, then moved to
   the save folder with the torrent's own file names.
 - Setting lines apply to every link below them; without them the app's current settings are used.
-- **For anything Claude should read back, set a size limit that fits Claude's transfer limit.** Claude can only take
-  files from the computer up to a per-file limit: **400 MB by default, but it can be lower in some setups** (a 221 MB
-  file has been refused). The `device_stage_files` error text states the active limit – trust that number.
-  Use `大小上限=400` when the limit is 400 MB, `大小上限=200` when it is lower (e.g. 200–399 MB), `大小上限=100` when it is
-  below 200 MB. If you don't know yet, use `200` – it is safe in almost every setup. Larger videos are not skipped:
+- **For anything Claude should read back, write `大小上限=400`.** Claude takes files from the computer up to
+  **400 MB each** – that is the normal case, so use 400 by default. Only if fetching a file actually fails (section 4)
+  do you go by what the error says and split smaller (section 5). Larger videos are not skipped:
   the app splits them losslessly into `<name> [P1].mp4`, `<name> [P2].mp4` … parts, each under the limit, and moves
   the original to the Recycle Bin (only the parts stay in the save folder). Fetch the parts in order and join
   them in your workspace if you need the whole video: `ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`.
@@ -96,11 +94,14 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 
 ## 4. Fetch videos for editing or analysis
 
-1. `device_list_dir` on the save folder, then `device_stage_files` (per-file limit 400 MB by default, sometimes lower –
-   the error text states the active limit; ≤500 MB per call – fetch big files one at a time).
-   **Large transfers can also time out** (`wall-clock timeout`), usually above ~100–150 MB even when they are under
-   the limit. If that happens: retry that one file alone; if it times out again, split it into ~90 MB parts
-   (section 5, option A with *by size → 100 MB*, or option B with 90 instead of 0.9 × L) and fetch the parts one by one.
+1. `device_list_dir` on the save folder, then `device_stage_files` (400 MB per file, ≤500 MB per call – fetch big
+   files one at a time).
+   **If a fetch fails, go by the actual error – don't guess in advance.**
+   - The error states a size limit (e.g. *"exceeds … MB"*): that number is **L**. Split the file below L (section 5).
+   - The error is a timeout or the transfer is refused again and again for the same file: retry that one file alone once;
+     if it fails again, set **L** a bit below that file's size (e.g. 221 MB failed → L = 200 MB; if parts still fail,
+     L = 100 MB) and split it (section 5).
+   Fetch the parts one by one.
 2. Copy into your workspace with a simple file name before processing.
 3. Cut points: `ffmpeg -i v.mp4 -vf "scdet=threshold=5,metadata=print:file=-" -f null -` (score > 5 = hard cut).
 4. Contact sheet:
@@ -112,13 +113,13 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 
 ## 5. A file is over the transfer limit? Split it manually
 
-Claude can only take files up to the per-file transfer limit (400 MB by default, sometimes lower – e.g. a 221 MB file
-has been refused; the `device_stage_files` error states the active limit). A downloaded file can still be too big when:
+Claude takes files up to **400 MB** each. Split manually only when a fetch has actually failed (section 4) or a file is
+over 400 MB. A downloaded file can be too big when:
 - it came from a **magnet link** (torrents are never auto-split),
 - it was downloaded with the size limit set to **No limit** (`大小上限=0`) or a limit above the active transfer limit,
 - it is an older or existing video in the save folder.
 
-Check sizes with `device_list_dir`. Call the active limit **L** (from the error text; 400 MB if you have not hit one).
+Check sizes with `device_list_dir`. **L** = 400 MB, unless a failed fetch gave you a lower one (section 4).
 For every file over L, offer the user these options (best first) and use
 the one they pick:
 
