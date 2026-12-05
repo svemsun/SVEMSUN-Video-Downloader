@@ -1,0 +1,42 @@
+﻿视频下载仙器 · by SVEMSUN
+=============================
+
+视频下载仙器.exe（外层的启动器和 App 里的主程序）由 SVEMSUN 制作。
+为方便使用，下列开源组件改了文件名后随附在 App\视频下载仙器64\ 文件夹里，
+文件内容没有任何修改，版权仍归原作者所有，按各自的开源许可分发：
+
+SVEMSUN-core.exe
+    = yt-dlp（https://github.com/yt-dlp/yt-dlp）
+    许可：The Unlicense（公有领域），见 yt-dlp_Unlicense.txt
+    yt-dlp 程序内还打包了 Python 及其他第三方库，它们的许可见 https://github.com/yt-dlp/yt-dlp/blob/master/THIRD_PARTY_LICENSES.txt
+    每次打开 视频下载仙器 会用 yt-dlp 自带的更新功能自动升级到最新版。
+
+SVEMSUN-ffmpeg.exe / SVEMSUN-ffprobe.exe
+    = FFmpeg 9.1（essentials 构建，由 gyan.dev 编译）
+    版权：Copyright (c) 2000-2026 the FFmpeg developers
+    许可：GNU GPL 第 3 版（本构建启用了 --enable-gpl --enable-version3），见 FFmpeg_GPL-3.0.txt
+    源代码获取：https://ffmpeg.org/download.html ；本构建的说明与源码链接：https://www.gyan.dev/ffmpeg/builds/
+    FFmpeg 是 FFmpeg 项目的商标。
+
+SVEMSUN-js.exe
+    = Deno（https://github.com/denoland/deno）
+    版权：Copyright 2018-2026 the Deno authors
+    许可：MIT，见 Deno_MIT.txt
+
+SVEMSUN-bt.exe
+    = aria2 1.37.0（https://github.com/aria2/aria2，磁力 / BT 下载用）
+    版权：Copyright (C) Tatsuhiro Tsujikawa 及贡献者（见 aria2_AUTHORS.txt）
+    许可：GNU GPL 第 2 版（附 OpenSSL 例外），见 aria2_GPL-2.0_COPYING.txt、aria2_LICENSE.OpenSSL.txt
+    源代码获取：https://github.com/aria2/aria2/releases/tag/release-1.37.0
+
+Microsoft.Web.WebView2.Core.dll / Microsoft.Web.WebView2.WinForms.dll / WebView2Loader.dll
+    = Microsoft Edge WebView2 SDK 1.0.4370.26（内置浏览器用，网页由 Windows 自带的 Edge WebView2 运行库显示）
+    版权：Copyright (C) Microsoft Corporation
+    许可：见 WebView2_LICENSE.txt、WebView2_NOTICE.txt
+
+-----------------------------------------------------------------------------
+English summary: 视频下载仙器.exe (the launcher and the main program) is made by SVEMSUN.
+The bundled components are unmodified third-party open-source programs that were only renamed:
+SVEMSUN-core.exe = yt-dlp (The Unlicense); SVEMSUN-ffmpeg.exe / SVEMSUN-ffprobe.exe =
+FFmpeg 9.1 essentials build by gyan.dev (GPL-3.0, (c) the FFmpeg developers, source:
+https://ffmpeg.org/download.html); SVEMSUN-js.exe = Deno (MIT, (c) 2018-2026 the Deno authors); SVEMSUN-bt.exe = aria2 1.37.0 (GPL-2.0, source: https://github.com/aria2/aria2).
