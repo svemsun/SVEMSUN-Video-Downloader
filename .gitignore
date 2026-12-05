@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.zip
+# third-party binaries are shipped in Releases, not in the repo
+SVEMSUN-*.exe
+# personal data of a portable install
+Data/
