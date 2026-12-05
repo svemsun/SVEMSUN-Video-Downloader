@@ -8,7 +8,7 @@
 
 **English** | [简体中文](#简体中文)
 
-> 💡 **Use it together with the [`/svemsun-download`](claude-skill/svemsun-download/SKILL.md) Claude skill.** Install the free skill and set the size limit to match Claude's upload limit (**400 MB**, or **200 MB** if your Claude refuses smaller files) — then type **`/svemsun-download`** in Claude (or just tell it what to download and where) and it handles the rest. [Set it up in 2 minutes ↓](#set-it-up-with-claude-in-2-minutes)
+> 💡 **Use it together with the [`/svemsun-download`](claude-skill/svemsun-download/SKILL.md) Claude skill.** Install the free skill and set the size limit to **400 MB** (Claude's upload limit) — then type **`/svemsun-download`** in Claude (or just tell it what to download and where) and it handles the rest. [Set it up in 2 minutes ↓](#set-it-up-with-claude-in-2-minutes)
 
 ## ⭐ Highlights
 
@@ -25,7 +25,7 @@ With the **`/svemsun-download`** skill, Claude controls the downloader for you:
 Claude writes a task into the app's **task inbox** — including **which folder each job saves to**, quality and size limit — the app starts within ~3 seconds, and Claude reads the live status file to follow progress, retry failures and **fetch the finished files straight into your editing or analysis work**. No copying links, no picking folders, no waiting around.
 
 ### 3. Built around Claude's upload limit
-Claude can only take files from your computer up to a per-file limit — **400 MB by default, lower in some setups** (if Claude says a ~220 MB file is too big, your limit is lower). So the app has a **size limit switch** you set to match:
+Claude can take files from your computer up to **400 MB each**. So the app has a **size limit switch** — set it to 400 MB:
 
 | Setting | What happens |
 |---|---|
@@ -47,7 +47,7 @@ Only need a scene? *Pick clip…* opens a player with a timeline — set **5:02 
 1. Download **`svemsun-download.zip`** from [Releases](https://github.com/svemsun/SVEMSUN-Video-Downloader/releases) (or use the [`claude-skill`](claude-skill/svemsun-download) folder).
 2. In Claude open **Customize → Skills**, upload the zip and switch it on (Code execution / file creation must be enabled in Settings → Capabilities).
 3. Use the **Claude desktop app** with your computer linked, so Claude can reach the app's folder and your save folders.
-4. In SVEMSUN Video Downloader choose **⚙ Settings → Download → Size limit → 400 MB** (pick **200 MB** if Claude refuses files around 200–400 MB), and keep the app open.
+4. In SVEMSUN Video Downloader choose **⚙ Settings → Download → Size limit → 400 MB**, and keep the app open. (If Claude ever reports an upload error for a file, it splits that file smaller for you — going by what the error says.)
 
 That's it — talk to Claude, and the downloads, folders and splitting take care of themselves.
 
@@ -124,13 +124,13 @@ their own licenses – see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 **视频下载仙器**：Windows 便携版批量视频下载工具，作者 SVEMSUN。
 
-> 💡 **配合 `/svemsun-download` 技能使用**：在 Claude 里安装免费的 `/svemsun-download` 技能，再把下载器的大小上限选成和 Claude 上传上限匹配的值（一般 **400 MB**；如果 Claude 提示 200 多 MB 的文件也超限，就选 **200 MB**）。之后只要在 Claude 里说下载什么、存到哪，剩下的全部自动完成。
+> 💡 **配合 `/svemsun-download` 技能使用**：在 Claude 里安装免费的 `/svemsun-download` 技能，再把下载器的大小上限选成 **400 MB**（Claude 的上传上限）。之后只要在 Claude 里说下载什么、存到哪，剩下的全部自动完成。
 
 ### ⭐ 五大亮点
 
 1. **全网平台 + 磁力链接**：YouTube、B 站、抖音 / TikTok、X、Instagram、Facebook、Vimeo、Twitch 等数千个网站的链接直接粘贴就能下，**磁力链接**也在同一个列表里下载。下载核心每次启动自动更新。
 2. **配合 Claude 全自动下载剪辑**：用 **`/svemsun-download` 技能**，在 Claude 里输入 `/svemsun-download` 或直接说"把这 5 个视频下到 `D:\素材\恐怖`""下载这条视频 5:02–6:30 这一段"，Claude 会把任务连同**保存目录**、画质、大小上限写进下载器的任务收件箱，约 3 秒内自动开始；Claude 读取 `状态.txt` 跟进进度、失败重试，下载完直接取回做剪辑和分析，全程不用手动复制链接、选文件夹。
-3. **为 Claude 上传上限而设计**：Claude 从电脑读取单个文件有上限，默认 400 MB，部分环境更低（比如 221 MB 的文件也会提示超限）。软件设置里**选择和它匹配的上限（400 / 200 / 100 MB）**后，超过上限的视频下载完**自动无损分段**成 `[P1] [P2] …`，每段都在上限以内，直接交给 Claude；**选"不限"则不分段**，保留完整文件。已经下好的超限文件（比如磁力下载的、选了不限的），右键「手动分段」，或者直接让 Claude 通过技能帮你分段。省掉手动切割的步骤和时间。
+3. **为 Claude 上传上限而设计**：Claude 从电脑读取单个文件上限 400 MB。软件设置里**选择上限（一般选 400 MB）**后，超过上限的视频下载完**自动无损分段**成 `[P1] [P2] …`，每段都在上限以内，直接交给 Claude；**选"不限"则不分段**，保留完整文件。已经下好的超限文件（比如磁力下载的、选了不限的），右键「手动分段」，或者直接让 Claude 通过技能帮你分段；如果 Claude 取回某个文件时报错，技能会按报错里的上限或提示把它切小。省掉手动切割的步骤和时间。
 4. **智能加速下载**：智能模式最多 5 个同时下载，每个下载多连接并行，连接数自动分配、错峰启动，可选限速保证网络不卡；磁力链接用专门的 BT 引擎（aria2）；断网自动暂停，恢复后自动继续。
 5. **精准切割片段下载**：时间轴选段（例如 5:02 → 6:30），只下需要的那一段。**精确切割精确到秒**，优先用显卡编码（NVIDIA / Intel / AMD），没有显卡自动用 CPU；也可选快速切割。一条视频多段会分别存成带 `[05.02-06.30]` 的文件。
 
@@ -139,7 +139,7 @@ their own licenses – see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 1. 到 [Releases](https://github.com/svemsun/SVEMSUN-Video-Downloader/releases) 下载 **`svemsun-download.zip`**。
 2. 在 Claude 打开 **Customize → Skills**，上传这个 zip 并开启（需要在 Settings → Capabilities 里开启代码执行 / 文件创建）。
 3. 用 **Claude 桌面版**并连接你的电脑，让 Claude 能访问下载器和你的素材文件夹。
-4. 下载器里 **⚙ 设置 → 下载 → 大小上限 → 400 MB**（如果 Claude 提示 200 多 MB 也超限，选 **200 MB**），保持软件打开。
+4. 下载器里 **⚙ 设置 → 下载 → 大小上限 → 400 MB**，保持软件打开。
 
 ### 其他功能
 
