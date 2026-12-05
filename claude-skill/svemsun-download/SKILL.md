@@ -1,9 +1,17 @@
 ---
 name: svemsun-download
-description: "Download videos, clips or magnet links with SVEMSUN Video Downloader on Windows, track progress, and fetch the files for editing or analysis."
+description: "Download videos, clips or magnet links with SVEMSUN Video Downloader on Windows, track progress, and fetch the files for editing or analysis. Use together with the SVEMSUN app."
 ---
 
 # SVEMSUN Video Downloader – control it from Claude
+
+> **Use this skill together with SVEMSUN Video Downloader.** The skill does not download anything by itself – it
+> drives the free Windows app. Get the app from
+> [Releases](https://github.com/svemsun/SVEMSUN-Video-Downloader/releases) (`SVEMSUN-Video-Downloader-v2.0-win64.zip`),
+> extract it, run `SVEMSUNVideoDownloader.exe`, set ⚙ Settings → Download → Size limit to match Claude's upload
+> limit, and keep it open. Then type `/svemsun-download` in Claude (or just ask for a download).
+>
+> If the user doesn't have the app yet, tell them this and link the Releases page before doing anything else.
 
 SVEMSUN Video Downloader is a portable Windows downloader by SVEMSUN
 (https://github.com/svemsun/SVEMSUN-Video-Downloader). It has a **task inbox**: while the app is open it checks
