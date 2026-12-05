@@ -98,6 +98,9 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 
 1. `device_list_dir` on the save folder, then `device_stage_files` (per-file limit 400 MB by default, sometimes lower –
    the error text states the active limit; ≤500 MB per call – fetch big files one at a time).
+   **Large transfers can also time out** (`wall-clock timeout`), usually above ~100–150 MB even when they are under
+   the limit. If that happens: retry that one file alone; if it times out again, split it into ~90 MB parts
+   (section 5, option A with *by size → 100 MB*, or option B with 90 instead of 0.9 × L) and fetch the parts one by one.
 2. Copy into your workspace with a simple file name before processing.
 3. Cut points: `ffmpeg -i v.mp4 -vf "scdet=threshold=5,metadata=print:file=-" -f null -` (score > 5 = hard cut).
 4. Contact sheet:
