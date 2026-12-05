@@ -5,10 +5,10 @@ description: "Download videos, clips or magnet links with SVEMSUN Video Download
 
 # SVEMSUN Video Downloader – control it from Claude
 
-SVEMSUN Video Downloader (视频下载仙器) is a portable Windows downloader by SVEMSUN
+SVEMSUN Video Downloader is a portable Windows downloader by SVEMSUN
 (https://github.com/svemsun/SVEMSUN-Video-Downloader). It has a **task inbox**: while the app is open it checks
 the inbox folder about every 3 seconds, queues every link in any `.txt` file it finds, and moves the processed
-file to `任务\已处理\`. The inbox only accepts links (video links and `magnet:` links), time ranges and three
+file to the `已处理` ("processed") subfolder. The inbox only accepts links (video links and `magnet:` links), time ranges and three
 settings – it never runs commands.
 
 This skill needs access to the user's computer (Claude desktop app with a linked computer / connected folders).
@@ -40,14 +40,14 @@ Plain UTF-8 text:
 ```
 # lines starting with # are comments
 保存到=D:\Videos\Research        # save folder
-画质=720p                         # 1080p / 720p / 480p / 最佳 (best)
+画质=720p                         # 1080p / 720p / 480p / 最佳 (= best)
 大小上限=400                      # size limit in MB: 0 (none) / 100 / 200 / 400
 https://www.youtube.com/watch?v=xxxx
 https://www.youtube.com/watch?v=yyyy 5:00-8:00, 12:00-12:30
 magnet:?xt=urn:btih:<40-char hash>&dn=name
 ```
 
-The setting keys are always the Chinese words above (`保存到` = save to, `画质` = quality, `大小上限` = size limit),
+The inbox folder `任务` ("tasks"), the files `状态.txt` ("status") and `日志.txt` ("log") and the setting keys keep their Chinese names – type them exactly as shown. The setting keys are (`保存到` = save to, `画质` = quality, `大小上限` = size limit),
 whatever language the app's interface uses.
 
 - One link per line, downloaded in file order. Files get a running number: `01_Title [ID].mp4`
@@ -57,10 +57,13 @@ whatever language the app's interface uses.
 - Magnet links are downloaded whole (no clips, no numbering, no size limit), first into `Data\Temp`, then moved to
   the save folder with the torrent's own file names.
 - Setting lines apply to every link below them; without them the app's current settings are used.
-- **For anything Claude should read back, use `大小上限=400`.** Claude can take files from the computer up to
-  400 MB each. Larger videos are not skipped: the app splits them losslessly into `[P1]`, `[P2]` … parts, each under
-  400 MB. Fetch the parts in order and join them in your workspace if you need the whole video:
-  `ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`.
+- **For anything Claude should read back, set a size limit that fits Claude's transfer limit.** Claude can only take
+  files from the computer up to a per-file limit: **400 MB by default, but it can be lower in some setups** (a 221 MB
+  file has been refused). The `device_stage_files` error text states the active limit – trust that number.
+  Use `大小上限=400` when the limit is 400 MB, `大小上限=200` when it is lower (e.g. 200–399 MB), `大小上限=100` when it is
+  below 200 MB. If you don't know yet, use `200` – it is safe in almost every setup. Larger videos are not skipped:
+  the app splits them losslessly into `[P1]`, `[P2]` … parts, each under the limit. Fetch the parts in order and join
+  them in your workspace if you need the whole video: `ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`.
 
 How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, then copy it into the inbox
 (`<install>\Data\任务\task_<timestamp>.txt`) with `device_commit_files`. Use a new timestamp for every file.
@@ -76,14 +79,14 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 - Common failures:
   - Site asks to sign in / verify (often YouTube): ask the user to open ⚙ Settings → Account and sign in again,
     then right-click the row → Retry.
-  - Skipped for size: only happens when a task sets a smaller limit (100 / 200). Use `大小上限=400`.
+  - Skipped for size: only happens with older versions of the app when a task sets a smaller limit; current versions split instead.
   - No connection: ⚙ Settings → Connection → check the proxy and press Test.
   - Magnet stuck at "fetching metadata": no peers; rare torrents may never start.
 
 ## 4. Fetch videos for editing or analysis
 
-1. `device_list_dir` on the save folder, then `device_stage_files` (≤400 MB per file, ≤500 MB per call –
-   fetch big files one at a time).
+1. `device_list_dir` on the save folder, then `device_stage_files` (per-file limit 400 MB by default, sometimes lower –
+   the error text states the active limit; ≤500 MB per call – fetch big files one at a time).
 2. Copy into your workspace with a simple file name before processing.
 3. Cut points: `ffmpeg -i v.mp4 -vf "scdet=threshold=5,metadata=print:file=-" -f null -` (score > 5 = hard cut).
 4. Contact sheet:
@@ -93,9 +96,45 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 6. Report a timeline (what is on screen when, where the cuts and transitions are, where dialogue, sound effects
    and punchlines land), then the common patterns.
 
+## 5. A file is over the transfer limit? Split it manually
+
+Claude can only take files up to the per-file transfer limit (400 MB by default, sometimes lower – e.g. a 221 MB file
+has been refused; the `device_stage_files` error states the active limit). A downloaded file can still be too big when:
+- it came from a **magnet link** (torrents are never auto-split),
+- it was downloaded with the size limit set to **No limit** (`大小上限=0`) or a limit above the active transfer limit,
+- it is an older or existing video in the save folder.
+
+Check sizes with `device_list_dir`. Call the active limit **L** (from the error text; 400 MB if you have not hit one).
+For every file over L, offer the user these options (best first) and use
+the one they pick:
+
+**A. Split in the app (works everywhere)** – ask the user to right-click the file's row in SVEMSUN Video Downloader →
+**Split manually…** → *by size* → **400 / 200 / 100 MB – the largest value below L** (or *by length*). The app splits losslessly into `[P1] [P2] …` next to
+the original. Then fetch the parts in order.
+
+**B. Split it yourself (only if you have a shell on the user's computer, e.g. `device_bash`)** – use the app's own
+FFmpeg; it is a stream copy, so nothing is re-encoded and quality is unchanged:
+
+```
+set BIN=<install>\App\SVEMSUNVideoDownloader64
+"%BIN%\SVEMSUN-ffprobe.exe" -v error -show_entries format=duration -of csv=p=0 "in.mp4"
+:: part length (s) = duration * (0.9 * L) / size_in_MB   (aim ~10 % under L for headroom)
+"%BIN%\SVEMSUN-ffmpeg.exe" -i "in.mp4" -map 0 -c copy -f segment -segment_time <part_seconds> ^
+    -segment_start_number 1 -reset_timestamps 1 "in [P%d].mp4"
+```
+
+Write the parts next to the original and never delete the original. Check every part is under L; if one is
+not, lower `part_seconds` and split again. Then fetch the parts in order.
+
+**C. Download it again from its link** – for normal (non-magnet) links only: write a new task with the matching
+`大小上限` (400 / 200 / 100, below L) and the app splits it automatically.
+
+To work on the whole video in your workspace, fetch `[P1]`, `[P2]` … in order and join them:
+`ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`.
+
 ## Rules
 
-- Don't touch the app's components in `App\` (yt-dlp, FFmpeg, Deno, aria2, WebView2) or its settings and sign-in
+- Don't modify, move or replace the app's components in `App\` (yt-dlp, FFmpeg, Deno, aria2, WebView2) – running its FFmpeg / FFprobe for a manual split (section 5) is fine – or its settings and sign-in
   data in `Data\settings\`, `Data\Firefox`, `Data\Browser`. Proxy, sign-in, size limit and language are changed by
   the user in ⚙ Settings. The download engine updates itself on every start.
 - Only download what the user asked for and has the right to download. Before the user republishes downloaded
