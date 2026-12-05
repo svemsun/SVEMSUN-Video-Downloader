@@ -1,6 +1,6 @@
 ---
 name: svemsun-download
-description: "Download videos, clips or magnet links with SVEMSUN Video Downloader on Windows, track progress, and fetch the files for editing or analysis. Use together with the SVEMSUN app."
+description: "Download videos, clips or magnet links with SVEMSUN Video Downloader on Windows, track progress, and fetch the files for editing or analysis. Use together with the SVEMSUN app (视频下载仙器)."
 ---
 
 # SVEMSUN Video Downloader – control it from Claude
@@ -48,7 +48,7 @@ Plain UTF-8 text:
 ```
 # lines starting with # are comments
 保存到=D:\Videos\Research        # save folder
-画质=720p                         # 1080p / 720p / 480p / 最佳 (= best)
+画质=720p                         # 1080p / 720p / 480p / 最佳 (= best, type it exactly)
 大小上限=400                      # size limit in MB: 0 (none) / 100 / 200 / 400
 https://www.youtube.com/watch?v=xxxx
 https://www.youtube.com/watch?v=yyyy 5:00-8:00, 12:00-12:30
@@ -70,7 +70,8 @@ whatever language the app's interface uses.
   file has been refused). The `device_stage_files` error text states the active limit – trust that number.
   Use `大小上限=400` when the limit is 400 MB, `大小上限=200` when it is lower (e.g. 200–399 MB), `大小上限=100` when it is
   below 200 MB. If you don't know yet, use `200` – it is safe in almost every setup. Larger videos are not skipped:
-  the app splits them losslessly into `[P1]`, `[P2]` … parts, each under the limit. Fetch the parts in order and join
+  the app splits them losslessly into `<name> [P1].mp4`, `<name> [P2].mp4` … parts, each under the limit, and moves
+  the original to the Recycle Bin (only the parts stay in the save folder). Fetch the parts in order and join
   them in your workspace if you need the whole video: `ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`.
 
 How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, then copy it into the inbox
@@ -78,7 +79,9 @@ How to deliver it: write the file in your workspace as `task_<timestamp>.txt`, t
 
 ## 3. Check progress
 
-- Fetch `状态.txt` with `device_stage_files`. Line 1 is a summary; each further line is
+- Poll: fetch `状态.txt` with `device_stage_files` about every 15 s (every 30–60 s for long videos and magnet links).
+  If a row's status and note haven't changed for 5 minutes, read `日志.txt` and tell the user.
+- Line 1 of `状态.txt` is a summary; each further line is
   `# | status | clip | link | title | file | note`, status = queued / running / paused / completed / failed.
   The note shows duration · size · format · resolution · fps · channel (in English when the UI is English).
 - `日志.txt` holds errors (bad time range, invalid save folder), engine-update results and which GPU/CPU encoder
@@ -124,7 +127,8 @@ the original. Then fetch the parts in order.
 FFmpeg; it is a stream copy, so nothing is re-encoded and quality is unchanged:
 
 ```
-set BIN=<install>\App\SVEMSUNVideoDownloader64
+set BIN=<the folder under <install>\App\ that holds SVEMSUN-ffmpeg.exe>
+:: English release: App\SVEMSUNVideoDownloader64   Chinese release: App\视频下载仙器64
 "%BIN%\SVEMSUN-ffprobe.exe" -v error -show_entries format=duration -of csv=p=0 "in.mp4"
 :: part length (s) = duration * (0.9 * L) / size_in_MB   (aim ~10 % under L for headroom)
 "%BIN%\SVEMSUN-ffmpeg.exe" -i "in.mp4" -map 0 -c copy -f segment -segment_time <part_seconds> ^
@@ -133,6 +137,9 @@ set BIN=<install>\App\SVEMSUNVideoDownloader64
 
 Write the parts next to the original and never delete the original. Check every part is under L; if one is
 not, lower `part_seconds` and split again. Then fetch the parts in order.
+
+Parts made in the app are named `<name> [P1].mp4`, `<name> [P2].mp4` …; the dialog lets the user choose whether the
+original goes to the Recycle Bin.
 
 **C. Download it again from its link** – for normal (non-magnet) links only: write a new task with the matching
 `大小上限` (400 / 200 / 100, below L) and the app splits it automatically.
